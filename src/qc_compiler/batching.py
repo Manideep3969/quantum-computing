@@ -294,8 +294,17 @@ class CircuitBatcher:
         Returns:
             Hash of the unitary core.
         """
+        last_entangling = max(
+            (
+                idx
+                for idx, instr in enumerate(circuit.data)
+                if len(instr.qubits) > 1
+                and instr.operation.name not in ("measure", "barrier", "reset", "snapshot")
+            ),
+            default=len(circuit.data) - 1,
+        )
         core_gates = []
-        for instr in circuit.data:
+        for instr in circuit.data[: last_entangling + 1]:
             gate_name = instr.operation.name
             if gate_name in ("measure", "barrier", "reset", "snapshot"):
                 continue
@@ -366,6 +375,8 @@ class CircuitBatcher:
             else:
                 bases.add("custom")
 
+        if "custom" in bases:
+            return "custom"
         if len(bases) == 1:
             return bases.pop()
         return "mixed"

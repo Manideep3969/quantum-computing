@@ -163,6 +163,21 @@ class TestCircuitCutterNoBackend:
         subcircuits = cutter.cut(qc, cut_locations=cut_locs)
         assert len(subcircuits) >= 1
 
+    def test_cut_keeps_measurements_valid(self, cutter):
+        qc = QuantumCircuit(4, 4)
+        qc.h(0)
+        qc.cx(0, 1)
+        qc.cx(1, 2)
+        qc.cx(2, 3)
+        qc.measure_all()
+        cut_locs = [CutLocation(gate_index=2, gate_name="cx", qubits=(1, 2), cut_type="gate")]
+        subcircuits = cutter.cut(qc, cut_locations=cut_locs)
+        assert subcircuits
+        for sub in subcircuits:
+            for instr in sub.data:
+                if instr.operation.name == "measure":
+                    assert instr.clbits[0] in sub.clbits
+
 
 class TestCircuitCutterWithBackend:
     """Tests with FakeBrisbane backend."""

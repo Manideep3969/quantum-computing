@@ -50,6 +50,7 @@ from qc_compiler.utils import (
     DEFAULT_T2_TIME,
     DEFAULT_TWO_QUBIT_ERROR,
     TWO_QUBIT_GATES,
+    clbit_index,
     qubit_index,
 )
 
@@ -636,7 +637,11 @@ class CircuitCutter:
         num_sub_qubits = len(qubit_group)
         qubit_map = {old: new for new, old in enumerate(sorted(qubit_group))}
 
-        sub = QuantumCircuit(num_sub_qubits, name=f"sub_{'_'.join(map(str, sorted(qubit_group)))}")
+        sub = QuantumCircuit(
+            num_sub_qubits,
+            circuit.num_clbits,
+            name=f"sub_{'_'.join(map(str, sorted(qubit_group)))}",
+        )
 
         for idx, instr in enumerate(circuit.data):
             gate_qubits = tuple(
@@ -648,10 +653,8 @@ class CircuitCutter:
 
             if all(q in qubit_set for q in gate_qubits):
                 new_qubits = [sub.qubits[qubit_map[q]] for q in gate_qubits]
-                try:
-                    sub.append(instr.operation, new_qubits, instr.clbits)
-                except Exception:  # noqa: BLE001
-                    sub.append(instr.operation, new_qubits)
+                new_clbits = [sub.clbits[clbit_index(circuit, c)] for c in instr.clbits]
+                sub.append(instr.operation, new_qubits, new_clbits)
 
         return sub
 
