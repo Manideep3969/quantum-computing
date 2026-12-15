@@ -31,7 +31,7 @@ The framework is the code basis for a planned research paper: *"Hardware-Aware Q
 |---|---|
 | Python modules | 10 (`src/qc_compiler/`), ~4,460 lines |
 | Public API exports | 34 |
-| Tests | **365, all passing** (up from 234 at v0.1.0) |
+| Tests | **369, all passing** (up from 234 at v0.1.0) |
 | Lint | `ruff` — clean |
 | CI | GitHub Actions — Python 3.10 / 3.11 / 3.12 / 3.13, all green |
 | Open issues | **0** |
@@ -158,12 +158,12 @@ The paper outline read like a finished results paper: "Our results demonstrate 1
 Every change passed through all of these before merging:
 
 1. **Regression test** written first (or with the fix) — the bug can't silently return
-2. **Full test suite** — 365 tests, ~11 s locally
+2. **Full test suite** — 369 tests, ~11 s locally
 3. **`ruff` lint** — zero warnings, enforced in CI and pre-commit
 4. **Four-version CI matrix** — Python 3.10, 3.11, 3.12, 3.13
 5. **PR review body** documenting the fix and referencing the issue
 
-Test count grew from 234 (v0.1.0) to **365** during this work.
+Test count grew from 234 (v0.1.0) to **369** during this work.
 
 ---
 
@@ -177,7 +177,7 @@ python -m venv venv && source venv/bin/activate
 pip install -e ".[dev]"
 
 # Run everything
-pytest tests/ -v          # 365 passed
+pytest tests/ -v          # 369 passed
 ruff check src/ tests/    # All checks passed!
 
 # Try the framework
@@ -222,4 +222,4 @@ The framework is complete and correct per its tests. The remaining work is **res
 
 ## 9. One-paragraph summary you can repeat
 
-> Over the past sessions, we took `qc-compiler` — a six-module quantum circuit optimization framework — from a private alpha to an open-source-ready project. We added all community files, CI for four Python versions, and security-only Dependabot. We then worked through 29 tracked issues, fixing 28 of them (one was a duplicate), each on its own branch/PR with a regression test: three critical (a wrong decoherence formula, a scheduler that wasn't actually late-as-possible, and a pipeline that dropped subcircuits after cutting), ten high, ten medium, and five low severity. Every fix was verified against the code, which caught that one "already fixed" bug had never actually been changed, that the autotuner's search space used plugin names that don't exist in modern Qiskit (silently failing every transpile), and that the paper outline was presenting projected targets as measured results. The repository now has 365 passing tests, clean lint, zero open issues, and a paper outline that honestly separates what is implemented from what is planned.
+> Over the past sessions, we took `qc-compiler` — a six-module quantum circuit optimization framework — from a private alpha to an open-source-ready project. We added all community files, CI for four Python versions, and security-only Dependabot. We then worked through 29 tracked issues, fixing 28 of them (one was a duplicate), each on its own branch/PR with a regression test: three critical (a wrong decoherence formula, a scheduler that wasn't actually late-as-possible, and a pipeline that dropped subcircuits after cutting), ten high, ten medium, and five low severity. Every fix was verified against the code, which caught that one "already fixed" bug had never actually been changed, that the autotuner's search space used plugin names that don't exist in modern Qiskit (silently failing every transpile), and that the paper outline was presenting projected targets as measured results. The repository now has 369 passing tests, clean lint, zero open issues, and a paper outline that honestly separates what is implemented from what is planned.

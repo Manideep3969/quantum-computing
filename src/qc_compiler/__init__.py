@@ -13,10 +13,10 @@ Provides six optimizations inspired by GPU compiler analogies:
 __version__ = "0.1.0"
 
 from qc_compiler.autotuning import AutoTuner, AutotuneResult, TranspileConfig
-from qc_compiler.batching import BatchPlan, CircuitBatcher
+from qc_compiler.batching import MEASUREMENT_BASIS, BatchPlan, CircuitBatcher
 from qc_compiler.cost_model import CircuitMetrics, CostModel, DeviceCharacterization, ErrorBreakdown
-from qc_compiler.cutting import CircuitCutter, CuttingResult
-from qc_compiler.fusion import GateFusion
+from qc_compiler.cutting import CircuitCutter, CutLocation, CuttingResult
+from qc_compiler.fusion import FusionResult, GateFusion
 from qc_compiler.mitigation import AdaptiveErrorMitigation, MitigationPlan, MitigationResult
 from qc_compiler.scheduling import CoherenceAwareScheduler, ScheduleResult
 from qc_compiler.transpiler import OptimizerConfig, QCompiler, QCompilerResult
@@ -44,6 +44,7 @@ __all__ = [
     "DEFAULT_T2_TIME",
     "DEFAULT_TWO_QUBIT_ERROR",
     "DEFAULT_TWO_QUBIT_GATE_TIME",
+    "MEASUREMENT_BASIS",
     "TWO_QUBIT_GATES",
     "AdaptiveErrorMitigation",
     "AutoTuner",
@@ -54,9 +55,11 @@ __all__ = [
     "CircuitMetrics",
     "CoherenceAwareScheduler",
     "CostModel",
+    "CutLocation",
     "CuttingResult",
     "DeviceCharacterization",
     "ErrorBreakdown",
+    "FusionResult",
     "GateFusion",
     "MitigationPlan",
     "MitigationResult",

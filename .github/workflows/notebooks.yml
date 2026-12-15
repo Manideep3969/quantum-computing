@@ -29,7 +29,18 @@ jobs:
 
       - name: Validate notebooks
         run: |
-          for notebook in notebooks/*.ipynb; do
-            echo "Validating $notebook..."
-            jupyter nbconvert --to script --stdout "$notebook" > /dev/null 2>&1 || echo "Warning: $notebook has syntax issues"
-          done
+          python - <<'PY'
+          import ast, glob, json, sys
+          bad = 0
+          for path in sorted(glob.glob("notebooks/*.ipynb")):
+              for i, cell in enumerate(json.load(open(path))["cells"]):
+                  if cell["cell_type"] != "code":
+                      continue
+                  try:
+                      ast.parse("".join(cell["source"]))
+                  except SyntaxError as e:
+                      print(f"{path} cell {i}: {e.msg} (line {e.lineno})")
+                      bad += 1
+          print(f"{'FAIL' if bad else 'OK'}: {bad} broken cell(s)")
+          sys.exit(bad)
+          PY

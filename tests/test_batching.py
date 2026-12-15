@@ -152,6 +152,12 @@ class TestCircuitBatcherNoBackend:
         assert plan.num_batches >= 1
         assert len(plan.measurement_groups) >= 1
 
+    def test_basis_change_gates_are_outside_core(self, batcher):
+        circuits = [_make_ghz_circuit(4, basis=b) for b in ("Z", "X", "Y")]
+        plan = batcher._measurement_based_batch(circuits)
+        assert plan.num_batches == 1
+        assert sorted(next(iter(plan.measurement_groups.values()))) == ["X", "Y", "Z"]
+
     def test_measurement_based_batch_different_cores(self, batcher):
         qc1 = _make_bell_circuit("Z")
         qc2 = _make_ghz_circuit(4, basis="Z")
@@ -238,6 +244,22 @@ class TestCircuitBatcherNoBackend:
         qc.cx(0, 1)
         basis = batcher._detect_measurement_basis(qc)
         assert basis == "none"
+
+    def test_detect_measurement_basis_custom(self, batcher):
+        qc = QuantumCircuit(2)
+        qc.h(0)
+        qc.cx(0, 1)
+        qc.rz(0.7, 0)
+        qc.measure_all()
+        assert batcher._detect_measurement_basis(qc) == "custom"
+
+    def test_detect_measurement_basis_mixed(self, batcher):
+        qc = QuantumCircuit(2)
+        qc.h(0)
+        qc.cx(0, 1)
+        qc.h(0)
+        qc.measure_all()
+        assert batcher._detect_measurement_basis(qc) == "mixed"
 
     def test_vqe_batching_pattern(self, batcher):
         """Test VQE-like pattern: same ansatz, different measurement bases."""
